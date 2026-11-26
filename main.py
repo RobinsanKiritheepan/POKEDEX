@@ -3,8 +3,8 @@ from fastapi.responses import JSONResponse
 import requests
 from schemas.pokemon import Pokemon
 from db.database import get_connection
-from clients.pokeapi import get_pokemon_from_api
-
+from clients.pokeapi import get_pokemon_from_api, get_species_from_api
+import json
 
 app = FastAPI()
 
@@ -29,12 +29,26 @@ def read_pokemon(number: int):
         raise HTTPException(status_code=404, detail="Pokemon not found")
 
 
-@app.get("/pokemons/{number}/scan" )
+@app.get("/pokemons/{number}/scan")
 def scan_pokemon(number: int):
     try:
         data = get_pokemon_from_api(number)
     except requests.HTTPError:
         raise HTTPException(status_code=404, detail="Pokemon not found")
+
+    types = [t["type"]["name"] for t in data["types"]]  
+    image_url = data["sprites"]["front_default"]
+    height = data["height"] * 10    
+    weight = data["weight"] * 100   
+
+    weight = data["weight"] * 100   
+
+    species = get_species_from_api(number)
+    name_fr = data["name"]
+    for entry in species["names"]:
+        if entry["language"]["name"] == "fr":
+            name_fr = entry["name"]
+            break
 
     connection = get_connection()
     cursor = connection.cursor()
@@ -48,11 +62,10 @@ def scan_pokemon(number: int):
             height,
             weight,
             evolves_from_number
-        )VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, (data["id"], data["name"], data["name"],data["name"], data["name"], data["height"], data["weight"], None))
-  
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (data["id"], data["name"], name_fr, json.dumps(types, ensure_ascii=False),
+          image_url, height, weight, None))
+
     connection.commit()
     connection.close()
     return {"status": "scanned", "number": data["id"]}
-
-    
