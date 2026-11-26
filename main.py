@@ -50,6 +50,13 @@ def scan_pokemon(number: int):
             name_fr = entry["name"]
             break
 
+    evolves_from_number = None
+    parent = species["evolves_from_species"]
+    if parent is not None:
+        parent_number = int(parent["url"].rstrip("/").split("/")[-1])
+        if parent_number <= 151:
+            evolves_from_number = parent_number
+
     connection = get_connection()
     cursor = connection.cursor()
     cursor.execute("""
@@ -64,7 +71,7 @@ def scan_pokemon(number: int):
             evolves_from_number
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, (data["id"], data["name"], name_fr, json.dumps(types, ensure_ascii=False),
-          image_url, height, weight, None))
+          image_url, height, weight, evolves_from_number))
 
     connection.commit()
     connection.close()
