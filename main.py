@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 import requests
 from schemas.pokemon import Pokemon
+from repositories.pokemon_repository import get_pokemon_by_number
 
 app = FastAPI()
 
@@ -10,22 +11,12 @@ app = FastAPI()
 def read_health():
     return {"status": "ok"}
 
-
-@app.get("/pokemons/{number}")
+@app.get("/pokemons/{number}", response_model=Pokemon)
 def read_pokemon(number: int):
-    URL = f"https://pokeapi.co/api/v2/pokemon/{number}"
-    appel_pokeAPI = requests.get(URL)
-    if appel_pokeAPI.status_code == 200:
-        data = appel_pokeAPI.json()
-        return {
-            "number": data["id"],
-            "name": data["name"],
-            "height": data["height"],
-            "weight": data["weight"],
-        }
-    else:
+    pokemon = get_pokemon_by_number(number)
+    if pokemon is None:
         raise HTTPException(status_code=404, detail="Pokemon not found")
-
+    return pokemon
 
 @app.get("/pokemons/{number}/scan", response_model=Pokemon)
 def scan(number: int):
