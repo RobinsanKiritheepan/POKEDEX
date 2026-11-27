@@ -12,3 +12,7 @@ def get_species_from_api(number: int):
     response.raise_for_status()
     return response.json()
 
+def get_type_from_api(type_name: str):
+    response = requests.get(f"https://pokeapi.co/api/v2/type/{type_name}")
+    response.raise_for_status()
+    return response.json()

@@ -10,3 +10,8 @@ class Pokemon(BaseModel):
     weight: int
     evolves_from_number: int | None = None
 
+class PokemonType(BaseModel):
+    id: int
+    name: str
+    name_fr: str
+
