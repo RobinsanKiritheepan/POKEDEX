@@ -1,9 +1,11 @@
 from services.pokemon_service import scan_pokemon
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.responses import JSONResponse
 import requests
 from schemas.pokemon import Pokemon
 from repositories.pokemon_repository import get_pokemon_by_number, get_all_pokemons, delete_pokemon
+from core.security import verify_token
+
 
 app = FastAPI()
 
@@ -22,7 +24,7 @@ def read_pokemon(number: int):
 def read_pokemons():
     return get_all_pokemons()
 
-@app.get("/pokemons/{number}/scan", response_model=Pokemon)
+@app.get("/pokemons/{number}/scan", response_model=Pokemon, dependencies=[Depends(verify_token)])
 def scan(number: int):
     try:
         pokemon = scan_pokemon(number)
