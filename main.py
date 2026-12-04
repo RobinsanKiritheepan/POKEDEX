@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 import requests
 from schemas.pokemon import Pokemon
-from repositories.pokemon_repository import get_pokemon_by_number, get_all_pokemons
+from repositories.pokemon_repository import get_pokemon_by_number, get_all_pokemons, delete_pokemon
 
 app = FastAPI()
 
@@ -31,3 +31,12 @@ def scan(number: int):
     if pokemon is None:
         raise HTTPException(status_code=404, detail="Pokemon already scanned")
     return pokemon
+
+
+# j'ai rajouter car j'ai eu probleme avec mes donnees que j'ai mit pour tester la base de donnees, j'ai eu une erreur JSON 
+#car sa essayer convertir un string...
+@app.delete("/pokemons/{number}")
+def remove_pokemon(number: int):
+    if delete_pokemon(number) == 0:
+        raise HTTPException(status_code=404, detail="Pokemon not found")
+    return {"status": "deleted", "number": number}

@@ -11,7 +11,9 @@ def get_pokemon_by_number(number: int):
     if pokemon is None:
         return None
     pokemon = dict(pokemon)
-    # les types sont stockés en texte JSON, on les remet en liste
+    # JSON en liste
+    print(pokemon)
+    print(pokemon["types"])
     pokemon["types"] = json.loads(pokemon["types"])
     return pokemon
 
@@ -41,3 +43,13 @@ def get_all_pokemons():
         pokemon["types"] = json.loads(pokemon["types"])
         pokemons.append(pokemon)
     return pokemons
+
+
+def delete_pokemon(number: int):
+    connexion = get_connection()
+    cursor = connexion.cursor()
+    cursor.execute("DELETE FROM pokemon WHERE number = ?", (number,))
+    connexion.commit()
+    nb_supprimes = cursor.rowcount
+    connexion.close()
+    return nb_supprimes
