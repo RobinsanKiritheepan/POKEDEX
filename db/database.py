@@ -1,8 +1,7 @@
 import sqlite3
-from pathlib import Path
 
-path_db = Path(__file__).parent.parent / "pokedex.db"
 
 def get_connection():
-    connection = sqlite3.connect(path_db)
-    return connection
+    connexion = sqlite3.connect("pokedex.db")
+    connexion.row_factory = sqlite3.Row
+    return connexion

@@ -40,15 +40,21 @@ def scan_pokemon(number: int):
     evolves_from_number = None
     parent = species["evolves_from_species"]
     if parent is not None:
-        parent_number = int(parent["url"].rstrip("/").split("/")[-1])
+        # l'url ressemble a https://pokeapi.co/api/v2/pokemon-species/25/
+        morceaux = parent["url"].split("/")
+        parent_number = int(morceaux[6])
         if parent_number <= 151:
             evolves_from_number = parent_number
+
+    types = []
+    for t in data["types"]:
+        types.append(get_type_name_fr(t["type"]["name"]))
 
     pokemon = {
         "number": data["id"],
         "name": data["name"],
         "name_fr": name_fr,
-        "types": [get_type_name_fr(t["type"]["name"]) for t in data["types"]],
+        "types": types,
         "image_url": data["sprites"]["front_default"],
         "height": data["height"] * 10,
         "weight": data["weight"] * 100,

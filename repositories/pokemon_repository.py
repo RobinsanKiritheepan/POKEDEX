@@ -3,37 +3,41 @@ from db.database import get_connection
 
 
 def get_pokemon_by_number(number: int):
-    connection = get_connection()
-    cursor = connection.cursor()
-    cursor.execute("""
-        SELECT number, name, name_fr, types, image_url, height, weight, evolves_from_number
-        FROM pokemon WHERE number = ?
-    """, (number,))
-    row = cursor.fetchone()
-    connection.close()
-    if row is None:
+    connexion = get_connection()
+    cursor = connexion.cursor()
+    cursor.execute("SELECT * FROM pokemon WHERE number = ?", (number,))
+    pokemon = cursor.fetchone()
+    connexion.close()
+    if pokemon is None:
         return None
-    return {
-        "number": row[0],
-        "name": row[1],
-        "name_fr": row[2],
-        "types": json.loads(row[3]),   # texte JSON -> liste Python
-        "image_url": row[4],
-        "height": row[5],
-        "weight": row[6],
-        "evolves_from_number": row[7],
-    }
+    pokemon = dict(pokemon)
+    # les types sont stockés en texte JSON, on les remet en liste
+    pokemon["types"] = json.loads(pokemon["types"])
+    return pokemon
 
 
 def insert_pokemon(pokemon: dict):
-    connection = get_connection()
-    cursor = connection.cursor()
+    connexion = get_connection()
+    cursor = connexion.cursor()
+    types_json = json.dumps(pokemon["types"], ensure_ascii=False)
     cursor.execute("""
         INSERT INTO pokemon (number, name, name_fr, types, image_url, height, weight, evolves_from_number)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, (pokemon["number"], pokemon["name"], pokemon["name_fr"],
-          json.dumps(pokemon["types"], ensure_ascii=False),
-          pokemon["image_url"], pokemon["height"], pokemon["weight"],
-          pokemon["evolves_from_number"]))
-    connection.commit()
-    connection.close()
+    """, (pokemon["number"], pokemon["name"], pokemon["name_fr"], types_json,
+          pokemon["image_url"], pokemon["height"], pokemon["weight"], pokemon["evolves_from_number"]))
+    connexion.commit()
+    connexion.close()
+
+
+def get_all_pokemons():
+    connexion = get_connection()
+    cursor = connexion.cursor()
+    cursor.execute("SELECT * FROM pokemon ORDER BY number")
+    resultats = cursor.fetchall()
+    connexion.close()
+    pokemons = []
+    for ligne in resultats:
+        pokemon = dict(ligne)
+        pokemon["types"] = json.loads(pokemon["types"])
+        pokemons.append(pokemon)
+    return pokemons
